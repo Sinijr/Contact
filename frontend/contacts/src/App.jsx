@@ -1,15 +1,23 @@
-// import { useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 import ListContacts from './components/listcontacts/ListContacts';
-// import { useState, useEffect } from 'react';
-// import axios from 'axios';
+import ContactDetail from './components/contactdetail/ContactDetail';
+import EditContactForm from './components/editcontact/EditContactForm';
+
 
 function App() {
 
 
   return (
     <>
-      <ListContacts />
+      <BrowserRouter>
+        <Routes>
+          <Route path='contacts/' element={<ListContacts />} />
+          <Route path="contacts/:id/" element={<ContactDetail />} />
+          <Route path='contacts/:id/edit' element={EditContactForm} />
+        </Routes>
+      </BrowserRouter>
+
     </>
   )
 }

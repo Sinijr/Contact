@@ -1,6 +1,7 @@
 import './ListContacts.css';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 
 export default function ListContacts() {
   const [contacts, setcontacts] = useState([]);
@@ -36,8 +37,8 @@ export default function ListContacts() {
             <td>{contact.email}</td>
             <td>{contact.phone}</td>
             <td className="actions-cell">
-              <a className="btn-action view">View</a>
-              <a className="btn-action edit">Edit</a>
+              <Link to={`/contacts/${contact.id}`} className="btn-action view">View</Link>
+              <Link to={`/contacts/${contact.id}/edit`} className="btn-action edit">Edit</Link>
               <a className="btn-action delete">Delete</a>
             </td>
           </tr>
