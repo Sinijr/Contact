@@ -12,3 +12,17 @@ class ListCreateContactsView(generics.ListCreateAPIView):
     
     
 list_create_contact_view = ListCreateContactsView.as_view()
+
+
+class RetrieveUpdateDeleteView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Contact.objects.all()
+    serializer_class = ContactSerializer
+    
+    def perform_update(self, serializer):
+        return super().perform_update(serializer)
+    
+    def perform_destroy(self, instance):
+        return super().perform_destroy(instance)
+    
+    
+retrieve_update_delete_view = RetrieveUpdateDeleteView.as_view()
