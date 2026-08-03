@@ -7,7 +7,7 @@ export default function ListContacts() {
   const [contacts, setcontacts] = useState([]);
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/')
+    axios.get('http://127.0.0.1:8000/api')
     .then(response => {setcontacts(response.data)})
     .catch(error => console.log(error))
   }, [])

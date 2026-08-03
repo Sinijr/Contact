@@ -14,7 +14,7 @@ function App() {
         <Routes>
           <Route path='contacts/' element={<ListContacts />} />
           <Route path="contacts/:id/" element={<ContactDetail />} />
-          <Route path='contacts/:id/edit' element={EditContactForm} />
+          <Route path='contacts/:id/edit/' element={<EditContactForm />} />
         </Routes>
       </BrowserRouter>
 

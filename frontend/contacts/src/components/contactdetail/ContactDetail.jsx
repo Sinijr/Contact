@@ -10,7 +10,7 @@ export default function ContactDetail() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    axios.get(`http://127.0.0.1:8000/api/${id}`)
+    axios.get(`http://127.0.0.1:8000/api/${id}/`)
     .then(response => setViewContact(response.data))
     .catch(error => setError(error))
   }, [id])
