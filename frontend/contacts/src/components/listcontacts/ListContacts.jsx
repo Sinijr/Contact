@@ -6,6 +6,12 @@ import { Link } from 'react-router-dom';
 export default function ListContacts() {
   const [contacts, setcontacts] = useState([]);
 
+  const deleteContact = (id) => {
+    axios.delete(`http://127.0.0.1:8000/api/${id}/`)
+    .then(setcontacts(prev => prev.filter(contacts => contacts.id !== id)))
+    .catch(error => console.error(error))
+  }
+
   useEffect(() => {
     axios.get('http://127.0.0.1:8000/api')
     .then(response => {setcontacts(response.data)})
@@ -16,7 +22,7 @@ export default function ListContacts() {
     <div className="list-container">
       <div className="list-header">
         <h2>Contacts Directory</h2>
-        <button className="btn-primary">Add New Contact</button>
+        <Link to={'create/'} className="btn-primary">Add New Contact</Link>
       </div>
 
       <table className="contacts-table">
@@ -39,7 +45,7 @@ export default function ListContacts() {
             <td className="actions-cell">
               <Link to={`/contacts/${contact.id}`} className="btn-action view">View</Link>
               <Link to={`/contacts/${contact.id}/edit`} className="btn-action edit">Edit</Link>
-              <a className="btn-action delete">Delete</a>
+              <button type='button' onClick={() => deleteContact(contact.id)} className="btn-action delete">Delete</button>
             </td>
           </tr>
           ))}

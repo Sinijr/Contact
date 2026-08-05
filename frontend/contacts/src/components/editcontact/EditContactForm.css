@@ -65,3 +65,79 @@
   cursor: pointer;
   font-weight: 500;
 }
+
+
+/* Base link button reset & shared styling */
+.btn-primary,
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none; /* Removes default link underline */
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  box-sizing: border-box;
+}
+
+/* Header Primary Action ("Add New Contact") */
+.btn-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+  color: #ffffff;
+}
+
+/* Flex layout for actions cell inside the table */
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Action button variants */
+.btn-action.view {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-action.view:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.btn-action.edit {
+  background-color: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.btn-action.edit:hover {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.btn-action.delete {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.btn-action.delete:hover {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Active click effect for all action buttons */
+.btn-primary:active,
+.btn-action:active {
+  transform: translateY(1px);
+}

@@ -21,7 +21,7 @@ export default function ContactDetail() {
   return (
     <div className="detail-card">
       <div className="detail-header">
-        <div className="avatar">JD</div>
+        <div className="avatar">{viewContact.first_name[0]}{viewContact.last_name[0]}</div>
         <div>
           <h2 className="detail-name">{viewContact.first_name}</h2>
           <span className="detail-badge">{viewContact.last_name}</span>
@@ -41,8 +41,8 @@ export default function ContactDetail() {
       </div>
 
       <div className="detail-footer">
-        <Link to="/contacts" className="btn-back">Back to List</Link>
-        <button className="btn-edit">Edit Details</button>
+        <Link to="/contacts" className="btn-action view">Back to List</Link>
+        <Link to={`edit/`} className="btn-action edit">Edit Details</Link>
       </div>
     </div>
   );
