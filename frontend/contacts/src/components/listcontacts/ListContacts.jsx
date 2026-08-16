@@ -21,7 +21,7 @@ export default function ListContacts() {
   return (
     <div className="list-container">
       <div className="list-header">
-        <h2>Contacts Directory</h2>
+        <h2>Contacts</h2>
         <Link to={'create/'} className="btn-primary">Add New Contact</Link>
       </div>
 

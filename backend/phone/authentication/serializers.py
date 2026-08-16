@@ -1,0 +1,40 @@
+from rest_framework import serializers
+from django.contrib.auth import get_user_model, authenticate
+
+Account = get_user_model()
+
+class AccountRegistrationSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=True, style={'input_type':'password'})
+    class Meta:
+        model = Account
+        fields = ['id', 'first_name', 'last_name', 'email', 'phone', 'password']
+    
+    def create(self, validated_data):
+        password = validated_data.pop('password')
+        return Account.objects.create_user(password=password, **validated_data)
+    
+
+class AccountDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ['id', 'first_name', 'last_name', 'email', 'phone', 'date_joined']
+        read_only_fields = ['id', 'email', 'date_joined']
+        
+        
+class CustomAuthSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(style={'input':'password'}, trim_whitespace=False)
+    
+    def validate(self, attrs):    
+        email = attrs.get('email')
+        password = attrs.get('password')
+        
+        if email and password:
+            user = authenticate(self.context.get('request'), email=email, password=password)
+            if not user:
+                serializers.ValidationError('invalid email or password', code='authorization')
+        else:
+            serializers.ValidationError('fill in all fields', code='authorization')
+
+        attrs['user'] = user
+        return attrs

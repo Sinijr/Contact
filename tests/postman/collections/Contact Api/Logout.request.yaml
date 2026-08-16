@@ -1,0 +1,10 @@
+$kind: http-request
+name: Logout
+description: ""
+url: http://127.0.0.1:8000/api/auth/logout/
+method: POST
+headers:
+  Authorization: Token b0b2ba557026892c6f2f9e3baadd77dc49318d75
+auth:
+  type: noauth
+order: 2923543630937098

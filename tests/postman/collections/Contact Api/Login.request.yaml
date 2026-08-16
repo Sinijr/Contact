@@ -1,0 +1,17 @@
+$kind: http-request
+name: Login
+description: ""
+url: http://127.0.0.1:8000/api/auth/login/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"hyelabwas@gmail.com\",\r
+
+    \    \"password\":\"Bmbm5050.\"\r
+
+    }"
+auth:
+  type: bearer
+order: 1786911229822

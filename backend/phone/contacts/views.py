@@ -1,28 +1,23 @@
-from rest_framework import generics
+from rest_framework import generics, permissions
 from .models import Contact
 from .serializers import ContactSerializer
 
 
 class ListCreateContactsView(generics.ListCreateAPIView):
-    queryset = Contact.objects.all()
     serializer_class = ContactSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get_queryset(self):
+        return Contact.objects.filter(account=self.request.user)
     
     def perform_create(self, serializer):
-        return super().perform_create(serializer)
-    
-    
-list_create_contact_view = ListCreateContactsView.as_view()
+        # SECURE: Auto-assign the contact to the logged-in user (matches 'account' field in model)
+        serializer.save(account=self.request.user)
 
 
-class RetrieveUpdateDeleteView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Contact.objects.all()
+class RetrieveUpdateDeleteContactView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ContactSerializer
+    permission_classes = [permissions.IsAuthenticated]
     
-    def perform_update(self, serializer):
-        return super().perform_update(serializer)
-    
-    def perform_destroy(self, instance):
-        return super().perform_destroy(instance)
-    
-    
-retrieve_update_delete_view = RetrieveUpdateDeleteView.as_view()
+    def get_queryset(self):
+        return Contact.objects.filter(account=self.request.user)
