@@ -1,0 +1,99 @@
+import axios from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
+import './Auth.css';
+import { useState } from 'react';
+
+export function Login() {
+    const [formData, setFormData] = useState({
+        'email': '',
+        'password': ''
+    });
+    
+    const [error, setError] = useState(null);
+    const [isLoading, setIsLoading] = useState(false); 
+    const navigate = useNavigate();
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError(null);
+        setIsLoading(true); 
+
+        try {
+            const response = await axios.post('/api/auth/login/', formData);
+            localStorage.setItem('user', JSON.stringify(response.data.user));
+            navigate('/contacts');
+        } catch (error) {
+            console.error(error);
+            if (error.response && error.response.data) {
+                const serverError = error.response.data.non_field_errors?.[0] || error.response.data.detail || 'Invalid Email or Password';
+                setError(serverError);
+            } else {
+                setError('Network error. Please check your connection.');
+            }
+        } finally {
+            setIsLoading(false); 
+        }
+    };
+
+    return (
+        <div className="auth-container">
+            <div className="auth-card">
+                <h2 className="auth-title">Welcome Back</h2>
+                
+                {error && <div className="error-alert">{error}</div>}
+                
+                <form className="auth-form" onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label htmlFor="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="Enter your email"
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            onChange={handleChange}
+                            value={formData.password}
+                            placeholder="Enter your password"
+                            required
+                        />
+                    </div>
+                    
+                    <button
+                        type="submit"
+                        className="auth-button"
+                        disabled={isLoading} 
+                    >
+                        {isLoading ? (
+                            <><span className="spinner"></span> Logging in...</>
+                        ) : (
+                            'Log In'
+                        )}
+                    </button>
+                </form>
+
+                <div className="auth-footer">
+                    Don't have an account? <Link to="/register" className="auth-link">Sign up</Link>
+                </div>
+            </div>
+        </div>
+    );
+}

@@ -4,13 +4,14 @@ import { useState , useEffect} from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 
-export default function ContactDetail() {
+export function ContactDetail() {
   const {id} = useParams();
   const [viewContact, setViewContact] = useState(null)
   const [error, setError] = useState(null)
 
+
   useEffect(() => {
-    axios.get(`http://127.0.0.1:8000/api/${id}/`)
+    axios.get(`/api/contacts/${id}/`)
     .then(response => setViewContact(response.data))
     .catch(error => setError(error))
   }, [id])

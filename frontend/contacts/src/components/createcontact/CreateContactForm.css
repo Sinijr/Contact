@@ -1,44 +1,91 @@
+/* CreateContactForm.css */
+
+.form-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f4f7f6;
+  padding: 40px 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
 .form-card {
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  width: 100%;
   max-width: 500px;
-  margin: 0 auto;
-  padding: 24px;
-  background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.form-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
 }
 
 .form-title {
-  margin-top: 0;
-  margin-bottom: 20px;
-  color: #2d3748;
+  color: #333333;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
 }
 
+.btn-bulk-trigger {
+  background-color: #e6f4ea;
+  color: #1e8e3e;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-bulk-trigger:hover {
+  background-color: #ceead8;
+}
+
+/* Form Inputs */
 .form-row {
   display: flex;
-  gap: 16px;
+  gap: 15px;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 16px;
+.form-row .form-group {
   flex: 1;
 }
 
+.form-group {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
 .form-group label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #4a5568;
   margin-bottom: 6px;
+  font-size: 14px;
+  color: #555555;
+  font-weight: 500;
 }
 
 .form-group input {
-  padding: 10px 12px;
-  border: 1px solid #cbd5e0;
-  border-radius: 4px;
-  font-size: 0.95rem;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  font-size: 15px;
+  transition: border-color 0.3s ease;
 }
 
+.form-group input:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+/* Actions */
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -47,93 +94,145 @@
 }
 
 .btn-cancel {
-  background-color: transparent;
-  border: 1px solid #cbd5e0;
-  color: #4a5568;
-  padding: 8px 16px;
-  border-radius: 4px;
+  background-color: #f8f9fa;
+  color: #555555;
+  padding: 10px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid #dddddd;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background-color: #e2e6ea;
 }
 
 .btn-submit {
-  background-color: #38a169;
+  background-color: #007bff;
   color: white;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 600;
   border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
   cursor: pointer;
-  font-weight: 500;
-}
-
-/* Base link button reset & shared styling */
-.btn-primary,
-.btn-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-decoration: none; /* Removes default link underline */
-  font-weight: 500;
-  font-size: 0.875rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-  box-sizing: border-box;
 }
 
-/* Header Primary Action ("Add New Contact") */
-.btn-primary {
-  background-color: #2563eb;
-  color: #ffffff;
+.btn-submit:hover:not(:disabled) {
+  background-color: #0056b3;
 }
 
-.btn-primary:hover {
-  background-color: #1d4ed8;
-  color: #ffffff;
+.btn-submit:disabled, .btn-cancel:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
-.actions-cell {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-action.view {
-  background-color: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-}
-
-.btn-action.view:hover {
-  background-color: #e2e8f0;
-  color: #0f172a;
-}
-
-.btn-action.edit {
-  background-color: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-.btn-action.edit:hover {
-  background-color: #dbeafe;
-  color: #1d4ed8;
-}
-
-.btn-action.delete {
-  background-color: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
-}
-
-.btn-action.delete:hover {
+/* Shared Alerts */
+.error-alert {
   background-color: #fee2e2;
   color: #b91c1c;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: center;
+  border: 1px solid #f87171;
 }
 
-/* Active click effect for all action buttons */
-.btn-primary:active,
-.btn-action:active {
-  transform: translateY(1px);
+.success-alert {
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: center;
+  border: 1px solid #34d399;
+}
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #ffffff;
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* =========================================
+   MODAL STYLES 
+   ========================================= */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(3px); /* Sleek modern blur effect */
+}
+
+.modal-card {
+  background-color: white;
+  padding: 30px;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-title {
+  margin: 0 0 5px 0;
+  font-size: 20px;
+  color: #333333;
+}
+
+.modal-subtitle {
+  margin: 0 0 20px 0;
+  font-size: 13px;
+  color: #666666;
+}
+
+.file-input-wrapper {
+  border: 2px dashed #cccccc;
+  padding: 30px;
+  text-align: center;
+  border-radius: 8px;
+  background-color: #fafafa;
+  margin-bottom: 20px;
+}
+
+.file-input {
+  width: 100%;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }

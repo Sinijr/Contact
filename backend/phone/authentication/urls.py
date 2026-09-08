@@ -7,5 +7,6 @@ urlpatterns = [
     path('register/', views.AccountRegisterView.as_view(), name='register'),
     path('login/', views.AccountLoginView.as_view(), name='login'),
     path('profile/', views.AccountProfileView.as_view(), name='profile'),
-    path('logout/', views.AccountLogoutView.as_view(), name='logout')
+    path('logout/', views.AccountLogoutView.as_view(), name='logout'),
+    path('change-password/', views.AccountChangePasswordView.as_view(), name='change-password'),
 ]

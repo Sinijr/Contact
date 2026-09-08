@@ -1,150 +1,208 @@
-.list-container {
-  padding: 24px;
-  background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+/* --- ListContacts.css --- */
+
+/* The main background for the whole page */
+.page-container {
+  min-height: 100vh;
+  background-color: #f3f4f6; /* Light gray background matching the image */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* 
+  The White Card (This centers the list)
+  margin: 40px auto; is the magic line that centers it horizontally 
+*/
+.content-wrapper {
+  background-color: #ffffff;
+  max-width: 1100px; /* Limits how wide the card can get */
+  margin: 40px auto; /* 40px top/bottom space, auto left/right to center */
+  padding: 24px 32px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Header Section */
 .list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .list-header h2 {
   margin: 0;
-  color: #1a202c;
-  font-size: 1.5rem;
+  font-size: 24px;
+  color: #111827;
+  font-weight: 700;
+}
+
+.contact-count {
+  font-size: 16px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+/* Primary "Add New Contact" Button */
+.btn-primary {
+  background-color: #3b82f6;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: #2563eb;
+}
+
+/* Table Setup */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .contacts-table {
   width: 100%;
   border-collapse: collapse;
+  text-align: left;
 }
 
-.contacts-table th,
-.contacts-table td {
-  padding: 12px 16px;
-  text-align: left;
+/* Table Header Strip */
+.contacts-table th {
+  background-color: #f8fafc; /* Very light blue/gray strip */
+  color: #475569;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 16px;
   border-bottom: 1px solid #e2e8f0;
 }
 
-.contacts-table th {
-  background-color: #f7fafc;
-  color: #4a5568;
-  font-weight: 600;
+/* Table Rows */
+.contacts-table td {
+  padding: 16px;
+  color: #334155;
+  font-size: 15px;
+  border-bottom: 1px solid #f1f5f9; /* Subtle divider between rows */
+  vertical-align: middle;
 }
 
+/* Action Buttons Container */
 .actions-cell {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
-.btn-primary {
-  background-color: #3182ce;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 500;
-}
-
+/* Shared styling for all action buttons */
 .btn-action {
-  border: none;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.btn-action.view {
-  background-color: #edf2f7;
-  color: #2d3748;
-}
-
-.btn-action.edit {
-  background-color: #feebc8;
-  color: #744210;
-}
-
-.btn-action.delete {
-  background-color: #fed7d7;
-  color: #9b2c2c;
-}
-
-/* Base link button reset & shared styling */
-.btn-primary,
-.btn-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none; /* Removes default link underline */
+  font-size: 13px;
   font-weight: 500;
-  font-size: 0.875rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 6px;
-  border: none;
+  text-decoration: none;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
-  box-sizing: border-box;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
 }
 
-/* Header Primary Action ("Add New Contact") */
-.btn-primary {
-  background-color: #2563eb;
-  color: #ffffff;
-}
-
-.btn-primary:hover {
-  background-color: #1d4ed8;
-  color: #ffffff;
-}
-
-/* Flex layout for actions cell inside the table */
-.actions-cell {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Action button variants */
+/* Specific Action Button Colors (Matching the image exactly) */
 .btn-action.view {
   background-color: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
+  color: #475569;
+  border-color: #cbd5e1;
 }
 
 .btn-action.view:hover {
   background-color: #e2e8f0;
-  color: #0f172a;
 }
 
 .btn-action.edit {
   background-color: #eff6ff;
   color: #2563eb;
-  border: 1px solid #bfdbfe;
+  border-color: #bfdbfe;
 }
 
 .btn-action.edit:hover {
   background-color: #dbeafe;
-  color: #1d4ed8;
 }
 
 .btn-action.delete {
   background-color: #fef2f2;
   color: #dc2626;
-  border: 1px solid #fecaca;
+  border-color: #fecaca;
 }
 
 .btn-action.delete:hover {
   background-color: #fee2e2;
-  color: #b91c1c;
 }
 
-/* Active click effect for all action buttons */
-.btn-primary:active,
-.btn-action:active {
-  transform: translateY(1px);
+/* Empty State / Loading State */
+.empty-state {
+  text-align: center;
+  padding: 40px !important;
+  color: #64748b !important;
+  font-size: 15px;
+  background-color: #f8fafc;
+  border-radius: 0 0 8px 8px;
+}
+
+/* --- Pagination Controls --- */
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  margin-top: 10px;
+}
+
+.pagination-info {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.btn-pagination {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-pagination:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+.btn-pagination:disabled {
+  background-color: #f8fafc;
+  color: #cbd5e1;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Loading Spinner */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-radius: 50%;
+  border-top-color: #3b82f6;
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

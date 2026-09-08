@@ -3,7 +3,7 @@ import './EditContactForm.css';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-export default function EditContactForm() {
+export function EditContactForm() {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -12,13 +12,12 @@ export default function EditContactForm() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    axios.get(`http://127.0.0.1:8000/api/${id}/`)
+    axios.get(`/api/contacts/${id}/`)
       .then(response => {
         setCurrentContact(response.data);
       })
       .catch(err => {
         console.error('Error fetching contact:', err);
-        // Display backend error message or fallback string
         setError(err.response?.data?.detail || 'Failed to load contact details.');
       });
   }, [id]);
@@ -33,16 +32,15 @@ export default function EditContactForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError(null); // <-- Reset error before new submit attempt
+    setError(null); 
     setSubmitting(true);
 
-    axios.put(`http://127.0.0.1:8000/api/${id}/`, currentContact)
+    axios.put(`/api/contacts/${id}/`, currentContact)
       .then(() => {
         navigate('/contacts');
       })
       .catch(err => {
         console.error('Error updating contact:', err);
-        // Extracts DRF validation error or defaults to fallback string
         const apiError = err.response?.data 
           ? JSON.stringify(err.response.data) 
           : 'Failed to save changes.';
@@ -51,7 +49,6 @@ export default function EditContactForm() {
       });
   };
 
-  // ✅ FIX: If fetch fails and there's an error, show error card instead of infinite "Loading..."
   if (error && !currentContact) {
     return (
       <div className="edit-card">
@@ -63,7 +60,6 @@ export default function EditContactForm() {
     );
   }
 
-  // Show loading guard only if no error and contact is null
   if (!currentContact) return <p className="loading-msg">Loading contact for editing...</p>;
 
   return (
