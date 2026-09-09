@@ -93,12 +93,13 @@ export function Profile() {
         </div>
       </div>
 
-      <ProfileModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        initialData={profileData}
-        onSuccess={handleProfileUpdate}
-      />
+      {isModalOpen && (
+        <ProfileModal 
+          onClose={() => setIsModalOpen(false)} 
+          initialData={profileData}
+          onSuccess={handleProfileUpdate}
+        />
+      )}
     </div>
   );
 }

@@ -1,12 +1,11 @@
 import axios from 'axios';
-import { useState, useEffect } from 'react';
+import { useState } from 'react'; 
 import { useNavigate } from 'react-router-dom';
 import './ProfileModal.css';
 
-export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
+export function ProfileModal({ onClose, initialData, onSuccess }) {
   const navigate = useNavigate();
 
-  // --- UI State ---
   const [infoError, setInfoError] = useState(null);
   const [infoSuccess, setInfoSuccess] = useState(null);
   const [passwordError, setPasswordError] = useState(null);
@@ -14,12 +13,11 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
   const [isSubmittingInfo, setIsSubmittingInfo] = useState(false);
   const [isSubmittingPassword, setIsSubmittingPassword] = useState(false);
 
-  // --- Form Data State ---
   const [infoData, setInfoData] = useState({
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: ''
+    first_name: initialData?.first_name || '',
+    last_name: initialData?.last_name || '',
+    email: initialData?.email || '',
+    phone: initialData?.phone || ''
   });
 
   const [passwordData, setPasswordData] = useState({
@@ -28,22 +26,7 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
     confirm_password: ''
   });
 
-  // Reset the form every time the modal opens
-  useEffect(() => {
-    if (isOpen && initialData) {
-      setInfoData({
-        first_name: initialData.first_name || '',
-        last_name: initialData.last_name || '',
-        email: initialData.email || '',
-        phone: initialData.phone || ''
-      });
-      setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
-      setInfoError(null);
-      setInfoSuccess(null);
-      setPasswordError(null);
-      setPasswordSuccess(null);
-    }
-  }, [isOpen, initialData]);
+  // 3. ENTIRE useEffect HAS BEEN DELETED! 
 
   const handleInfoChange = (e) => {
     const { name, value } = e.target;
@@ -65,7 +48,7 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
       const response = await axios.patch('/api/auth/profile/', infoData);
       localStorage.setItem('user', JSON.stringify(response.data));
       setInfoSuccess("Profile information updated successfully!");
-      onSuccess(response.data); // Tell the parent component to update the UI
+      onSuccess(response.data); 
     } catch (err) {
       console.error(err);
       setInfoError(err.response?.data?.detail || "Failed to update profile.");
@@ -122,7 +105,6 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
     }
   };
 
-  if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
@@ -133,7 +115,6 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
           <button className="btn-cancel" onClick={onClose}>Close</button>
         </div>
 
-        {/* Section 1: Basic Info */}
         <div className="modal-section">
           <h4 className="section-title">Update Information</h4>
           {infoError && <div className="error-alert">{infoError}</div>}
@@ -167,7 +148,6 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
 
         <div className="modal-divider"></div>
 
-        {/* Section 2: Change Password */}
         <div className="modal-section">
           <h4 className="section-title">Change Password</h4>
           {passwordError && <div className="error-alert">{passwordError}</div>}
@@ -197,7 +177,6 @@ export function ProfileModal({ isOpen, onClose, initialData, onSuccess }) {
 
         <div className="modal-divider"></div>
 
-        {/* Section 3: Danger Zone */}
         <div className="danger-zone">
           <h4 className="danger-title">Danger Zone</h4>
           <button type="button" onClick={handleDeleteAccount} className="btn-danger-outline">

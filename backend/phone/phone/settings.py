@@ -12,19 +12,25 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 from rest_framework import permissions
+import environ
+import os
+
+
+env = environ.Env()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-%@g1qq_w)a5c3k(eje4k#b9!j^xd!6=x928-uz4wcd_i^%w)6)'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool('DEBUG', default=False)
 
 ALLOWED_HOSTS = []
 
@@ -43,6 +49,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
+    'algoliasearch_django'
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -145,5 +152,8 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS':'core.pagination.StandardResultsSetPagination',
 }
 
-
-
+ALGOLIA = {
+    'APPLICATION_ID': env('ALGOLIA_APP_ID'),
+    'API_KEY': env('ALGOLIA_API_KEY'),
+    'INDEX_PREFIX': 'contactapp', 
+}

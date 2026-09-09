@@ -2,17 +2,17 @@ import './ListContacts.css';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Navbar } from '../navbar/NavBar'; 
+import { SearchBar } from '../searchbar/SearchBar';
 import { Link } from 'react-router-dom';
 
 export function ListContacts() {
   const [contacts, setContacts] = useState([]);
+  
   const [nextUrl, setNextUrl] = useState(null);
   const [prevUrl, setPrevUrl] = useState(null);
   const [currentUrl, setCurrentUrl] = useState('/api/contacts/');
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-
-  // const navigate = useNavigate()
 
   const fetchContacts = async (url) => {
     setIsLoading(true);
@@ -31,10 +31,10 @@ export function ListContacts() {
   };
 
   useEffect(() => {
-    const loadContacts = async()=>{
-      await fetchContacts(currentUrl);
-    } 
-    loadContacts()
+    const getContacts = async () =>{
+      fetchContacts('/api/contacts/');
+    }
+    getContacts()
   }, []);
 
   const deleteContact = async (id) => {
@@ -45,8 +45,6 @@ export function ListContacts() {
       fetchContacts(currentUrl); 
     } catch (error) {
       console.error(error);
-    }finally{
-      localStorage.clear(); 
     }
   };
 
@@ -55,6 +53,9 @@ export function ListContacts() {
       <Navbar /> 
       
       <div className="content-wrapper">
+        
+        <SearchBar />
+        
         <div className="list-header">
           <h2>Contacts <span className="contact-count">({totalCount} Total)</span></h2>
           <Link to={'create/'} className="btn-primary">Add New Contact</Link>
@@ -95,7 +96,7 @@ export function ListContacts() {
               ) : (
                 <tr>
                   <td colSpan="5" className="empty-state">
-                    No contacts found. Click "Add New Contact" to get started!
+                    No contacts found. Click 'Add New Contact' to get started!
                   </td>
                 </tr>
               )}

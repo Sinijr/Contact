@@ -14,6 +14,9 @@ export function Navbar() {
       navigate('/login')
     }catch(error){
       console.log(error)
+    }finally{
+      localStorage.clear(); 
+      navigate('/login', { replace: true }); 
     }
   }
 
