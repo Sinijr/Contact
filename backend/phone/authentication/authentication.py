@@ -1,11 +1,11 @@
-from rest_framework.authentication import TokenAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
-
-class HttpOnlyTokenAuthentication(TokenAuthentication):
+class HttpOnlyJWTAuthentication(JWTAuthentication):
     def authenticate(self, request):
-        token = request.COOKIES.get('auth_token')
+        raw_token = request.COOKIES.get('access_token')
         
-        if not token:
+        if not raw_token:
             return None
             
-        return self.authenticate_credentials(token)
+        validated_token = self.get_validated_token(raw_token)
+        return self.get_user(validated_token), validated_token

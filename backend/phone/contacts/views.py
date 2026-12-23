@@ -2,7 +2,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
-from algoliasearch_django import raw_search
+from django.db.models import Q
 from .models import Contact
 from .serializers import ContactSerializer
 import pandas as pd
@@ -17,13 +17,10 @@ class ListCreateContactsView(UserOwnedQuerySetMixin, generics.ListCreateAPIView)
     def perform_create(self, serializer):
         serializer.save(account=self.request.user)
 
-
 class RetrieveUpdateDeleteContactView(UserOwnedQuerySetMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
     permission_classes = [permissions.IsAuthenticated]
-    
-
 
 class BulkUploadContactView(APIView):
     parser_classes = [MultiPartParser, FormParser]
@@ -68,7 +65,6 @@ class BulkUploadContactView(APIView):
             
             with transaction.atomic():
                 for s in valid_serializers:
-                    # Using request.user directly since it's passed into the post() method
                     s.save(account=request.user)
             
             return Response(
@@ -82,26 +78,23 @@ class BulkUploadContactView(APIView):
         
 class SearchContactView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    
     def get(self, request):
+        # Still looks for the 'q' parameter your React app is already sending
         query = request.query_params.get('q', '')
         
         if not query.strip():
             return Response([])
         
-        algolia_params = {
-            'length':10,
-            'filters':f'account_id:{request.user.id}'
-        }
+        # Native Django SQLite search: checks all 4 fields for the query, case-insensitive
+        contacts = Contact.objects.filter(
+            account=request.user
+        ).filter(
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query) |
+            Q(email__icontains=query) |
+            Q(phone__icontains=query)
+        )[:10] # Limits to 10 results, just like your Algolia params did
         
-        results = raw_search(Contact, query, algolia_params)
-        hits = results.get('hits', [])
-        
-        hit_ids = [hit['objectID']for hit in hits] 
-        
-        contacts = Contact.objects.filter(id__in=hit_ids)
-        
-        contacts_by_id = {str(c.id): c for c in contacts} #type:ignore
-        ordered_contacts = [contacts_by_id[cid] for cid in hit_ids if cid in contacts_by_id]
-
-        serializer = ContactSerializer(ordered_contacts, many=True)
+        serializer = ContactSerializer(contacts, many=True)
         return Response(serializer.data)

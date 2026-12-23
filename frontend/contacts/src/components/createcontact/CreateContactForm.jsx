@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 export function CreateContactForm() {
   const navigate = useNavigate();
-  
+
   const [newContact, setNewContact] = useState({
     first_name: '',
     last_name: '',
@@ -35,7 +35,6 @@ export function CreateContactForm() {
     setIsSubmitting(true);
     setError(null);
 
-
     axios.post('/api/contacts/', newContact)
       .then(() => {
         navigate("/contacts/");
@@ -43,7 +42,9 @@ export function CreateContactForm() {
       .catch(err => {
         console.error(err);
         setError("Failed to create contact. Please try again.");
-        setIsSubmitting(false);
+      })
+      .finally(() => {
+        setIsSubmitting(false); // Added safety release for the spinner
       });
   };
 
@@ -69,7 +70,7 @@ export function CreateContactForm() {
     try {
       const response = await axios.post('/api/contacts/upload/', formData);
       setUploadSuccess(response.data.message || "Contacts imported successfully!");
-      
+
       setTimeout(() => {
         navigate("/contacts/");
       }, 1500);
@@ -77,9 +78,9 @@ export function CreateContactForm() {
     } catch (err) {
       console.error(err);
       if (err.response && err.response.data) {
-          setUploadError(err.response.data.error || "Invalid file format or duplicate data.");
+        setUploadError(err.response.data.error || "Invalid file format or duplicate data.");
       } else {
-          setUploadError("Network error. Please try again.");
+        setUploadError("Network error. Please try again.");
       }
     } finally {
       setIsUploading(false);
@@ -89,13 +90,12 @@ export function CreateContactForm() {
   return (
     <div className="form-container">
       <div className="form-card">
-        
-        {/* Header with the new Bulk Upload trigger button */}
+
         <div className="form-header-row">
           <h2 className="form-title">Create New Contact</h2>
-          <button 
-            type="button" 
-            className="btn-bulk-trigger" 
+          <button
+            type="button"
+            className="btn-bulk-trigger"
             onClick={() => setIsModalOpen(true)}
           >
             Bulk Upload (Excel)
@@ -104,7 +104,6 @@ export function CreateContactForm() {
 
         {error && <div className="error-alert">{error}</div>}
 
-        {/* Standard Form */}
         <form onSubmit={handleStandardSubmit} autoComplete="off">
           <div className="form-row">
             <div className="form-group">
@@ -156,6 +155,8 @@ export function CreateContactForm() {
               placeholder="+1 (555) 000-0000"
               value={newContact.phone}
               onChange={handleChange}
+              pattern="[\+0-9\-\(\)\s]+"
+              title="Phone number can only contain digits, spaces, +, -, and ()."
               required
             />
           </div>
@@ -168,7 +169,7 @@ export function CreateContactForm() {
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                 <><span className="spinner"></span> Saving...</>
+                <><span className="spinner"></span> Saving...</>
               ) : 'Create Contact'}
             </button>
           </div>
@@ -186,31 +187,31 @@ export function CreateContactForm() {
 
             <form onSubmit={handleBulkSubmit}>
               <div className="file-input-wrapper">
-                <input 
-                  type="file" 
-                  accept=".xlsx, .xls, .csv" 
+                <input
+                  type="file"
+                  accept=".xlsx, .xls, .csv"
                   onChange={handleFileChange}
                   className="file-input"
                 />
               </div>
 
               <div className="modal-actions">
-                <button 
-                  type="button" 
-                  className="btn-cancel" 
+                <button
+                  type="button"
+                  className="btn-cancel"
                   onClick={() => setIsModalOpen(false)}
                   disabled={isUploading || uploadSuccess}
                 >
                   Close
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="btn-submit"
                   disabled={isUploading || uploadSuccess}
                 >
-                   {isUploading ? (
-                     <><span className="spinner"></span> Uploading...</>
-                   ) : 'Import Contacts'}
+                  {isUploading ? (
+                    <><span className="spinner"></span> Uploading...</>
+                  ) : 'Import Contacts'}
                 </button>
               </div>
             </form>

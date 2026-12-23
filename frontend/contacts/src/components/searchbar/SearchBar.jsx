@@ -30,9 +30,7 @@ export function SearchBar() {
         const delayDebounceFn = setTimeout(async () => {
             setIsSearching(true);
             try {
-                const response = await axios.get('/api/contacts/search/', {
-                    params: { q: query }
-                });
+                const response = await axios.get('/api/contacts/search/', { params: { q: query } });
 
                 if (!isStale) {
                     setResults(response.data);
@@ -84,7 +82,6 @@ export function SearchBar() {
                 {isSearching && <span className="search-spinner"></span>}
             </div>
 
-            {/* --- Floating Dropdown Results --- */}
             {isOpen && (
                 <div className="search-dropdown">
                     {results.length > 0 ? (

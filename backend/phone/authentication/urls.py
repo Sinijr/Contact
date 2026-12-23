@@ -9,4 +9,5 @@ urlpatterns = [
     path('profile/', views.AccountProfileView.as_view(), name='profile'),
     path('logout/', views.AccountLogoutView.as_view(), name='logout'),
     path('change-password/', views.AccountChangePasswordView.as_view(), name='change-password'),
+    path('refresh/', views.CookieTokenRefreshView.as_view(), name='token_refresh')
 ]

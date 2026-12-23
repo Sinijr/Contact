@@ -23,18 +23,26 @@ class AccountDetailSerializer(serializers.ModelSerializer):
         
 class CustomAuthSerializer(serializers.Serializer):
     email = serializers.EmailField()
-    password = serializers.CharField(style={'input':'password'}, trim_whitespace=False)
-    
-    def validate(self, attrs):    
+    password = serializers.CharField(
+        style={'input_type': 'password'},
+        trim_whitespace=False,
+        write_only=True,
+    )
+
+    def validate(self, attrs):
         email = attrs.get('email')
         password = attrs.get('password')
-        
+
         if email and password:
-            user = authenticate(self.context.get('request'), email=email, password=password)
+            user = authenticate(
+                request=self.context.get('request'),
+                email=email,
+                password=password,
+            )
             if not user:
-                serializers.ValidationError('invalid email or password', code='authorization')
+                raise serializers.ValidationError('Invalid email or password.', code='authorization')
         else:
-            serializers.ValidationError('fill in all fields', code='authorization')
+            raise serializers.ValidationError('Fill in all fields.', code='authorization')
 
         attrs['user'] = user
         return attrs

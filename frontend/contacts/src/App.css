@@ -93,7 +93,7 @@ header h1 {
   border-collapse: collapse;
 }
 
-.contact-table th, 
+.contact-table th,
 .contact-table td {
   text-align: left;
   padding: 12px;
@@ -171,3 +171,90 @@ header h1 {
   color: #1a202c;
 }
 
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #ffffff;
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+.session-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 16px;
+}
+
+.session-modal {
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.session-modal h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: #111827;
+}
+
+.session-modal p {
+  font-size: 0.9rem;
+  color: #4b5563;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.session-modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.session-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.session-btn-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.session-btn-primary:hover {
+  background-color: #1d4ed8;
+}
+
+.session-btn-secondary {
+  background-color: #e5e7eb;
+  color: #1f2937;
+}
+
+.session-btn-secondary:hover {
+  background-color: #d1d5db;
+}
