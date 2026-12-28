@@ -1,0 +1,11 @@
+first_name,last_name,email,phone
+Valid,Gmail,valid.user@gmail.com,+2348011111111
+Typo,Domain,typo.user@gmial.com,+2348022222222
+Fake,Domain,fake@thisdomaindoesnotexist12345.com,+2348033333333
+No,AtSign,missingatsign.com,+2348044444444
+Bad,Format,user@badformat,+2348055555555
+Double,Dot,user..name@gmail.com,+2348066666666
+Upper,Case,UPPER.CASE@GMAIL.COM,+2348077777777
+With,Spaces,has spaces@gmail.com,+2348088888888
+Plus,Tag,alex+contacts@gmail.com,+2348099999999
+Empty,Email,,+2348000000000

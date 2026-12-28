@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model, authenticate
+from core import validators
 
 Account = get_user_model()
 
@@ -12,6 +13,9 @@ class AccountRegistrationSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         password = validated_data.pop('password')
         return Account.objects.create_user(password=password, **validated_data)
+    
+    def validate_email(self, value):
+        return validators.validate_real_email(value, check_deliverability=True)
     
 
 class AccountDetailSerializer(serializers.ModelSerializer):

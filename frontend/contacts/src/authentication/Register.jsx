@@ -13,7 +13,7 @@ export function Register() {
   });
 
   const [error, setError] = useState(null);
-  const [isLoading, setIsLoading] = useState(false); 
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -27,29 +27,34 @@ export function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    setIsLoading(true); 
+    setIsLoading(true);
 
     try {
       const response = await axios.post('/api/auth/register/', account);
       localStorage.setItem('user', JSON.stringify(response.data.user));
       navigate('/contacts');
     } catch (error) {
-        console.error(error);
-        if (error.response && error.response.data) {
-            const data = error.response.data;
-            const firstErrorKey = Object.keys(data)[0];
-            
-            if (firstErrorKey && Array.isArray(data[firstErrorKey])) {
-                const formattedKey = firstErrorKey.replace('_', ' ').toUpperCase();
-                setError(`${formattedKey}: ${data[firstErrorKey][0]}`);
-            } else {
-                setError('Registration failed. Please check your details.');
-            }
+      console.error(error);
+      if (error.response && error.response.data) {
+        const data = error.response.data;
+
+        if (data.email) {
+          const emailMsg = Array.isArray(data.email) ? data.email[0] : data.email;
+          setError(`EMAIL: ${emailMsg}`);
         } else {
-            setError('Network error. Please try again later.');
+          const firstErrorKey = Object.keys(data)[0];
+          if (firstErrorKey && Array.isArray(data[firstErrorKey])) {
+            const formattedKey = firstErrorKey.replace('_', ' ').toUpperCase();
+            setError(`${formattedKey}: ${data[firstErrorKey][0]}`);
+          } else {
+            setError('Registration failed. Please check your details.');
+          }
         }
+      } else {
+        setError('Network error. Please try again later.');
+      }
     } finally {
-        setIsLoading(false); 
+      setIsLoading(false);
     }
   };
 
@@ -57,9 +62,9 @@ export function Register() {
     <div className="auth-container">
       <div className="auth-card">
         <h2 className="auth-title">Create an Account</h2>
-        
+
         {error && <div className="error-alert">{error}</div>}
-        
+
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-row">
             <div className="form-group">
@@ -127,15 +132,15 @@ export function Register() {
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="auth-button"
-            disabled={isLoading} 
+            disabled={isLoading}
           >
             {isLoading ? (
-                <><span className="spinner"></span> Creating Account...</>
+              <><span className="spinner"></span> Creating Account...</>
             ) : (
-                'Sign Up'
+              'Sign Up'
             )}
           </button>
         </form>

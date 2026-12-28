@@ -32,7 +32,7 @@ export function EditContactForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError(null); 
+    setError(null);
     setSubmitting(true);
 
     axios.put(`/api/contacts/${id}/`, currentContact)
@@ -41,10 +41,36 @@ export function EditContactForm() {
       })
       .catch(err => {
         console.error('Error updating contact:', err);
-        const apiError = err.response?.data 
-          ? JSON.stringify(err.response.data) 
-          : 'Failed to save changes.';
-        setError(apiError);
+
+        if (err.response && err.response.data) {
+          const data = err.response.data;
+
+          if (data.email) {
+            const emailMsg = Array.isArray(data.email) ? data.email[0] : data.email;
+            setError(`EMAIL: ${emailMsg}`);
+          } else if (typeof data.detail === 'string') {
+            setError(data.detail);
+          } else if (typeof data.error === 'string') {
+            setError(data.error);
+          } else {
+            const firstErrorKey = Object.keys(data)[0];
+            const firstErrorValue = firstErrorKey ? data[firstErrorKey] : null;
+
+            if (firstErrorKey && Array.isArray(firstErrorValue)) {
+              const formattedKey = firstErrorKey.replaceAll('_', ' ').toUpperCase();
+              setError(`${formattedKey}: ${firstErrorValue[0]}`);
+            } else if (firstErrorKey && typeof firstErrorValue === 'string') {
+              const formattedKey = firstErrorKey.replaceAll('_', ' ').toUpperCase();
+              setError(`${formattedKey}: ${firstErrorValue}`);
+            } else {
+              setError('Failed to save changes. Please check your details.');
+            }
+          }
+        } else {
+          setError('Network error. Please try again.');
+        }
+      })
+      .finally(() => {
         setSubmitting(false);
       });
   };

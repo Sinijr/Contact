@@ -11,7 +11,7 @@ import axios from 'axios';
 import { ProtectedRoute } from './authentication/protectedroutes/ProtectedRoute';
 import { useEffect, useState } from 'react';
 
-const WARNING_BEFORE_MS = 1 * 60 * 1000; // Warn 2 minutes before expiry
+const WARNING_BEFORE_MS = 2 * 60 * 1000; 
 
 axios.defaults.baseURL = 'http://localhost:8000';
 axios.defaults.withCredentials = true;

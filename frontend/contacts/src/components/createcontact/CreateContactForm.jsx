@@ -41,10 +41,37 @@ export function CreateContactForm() {
       })
       .catch(err => {
         console.error(err);
-        setError("Failed to create contact. Please try again.");
+
+        if (err.response && err.response.data) {
+          const data = err.response.data;
+
+          if (data.email) {
+            const emailMsg = Array.isArray(data.email) ? data.email[0] : data.email;
+            setError(`EMAIL: ${emailMsg}`);
+          } else if (typeof data.detail === 'string') {
+            setError(data.detail);
+          } else if (typeof data.error === 'string') {
+            setError(data.error);
+          } else {
+            const firstErrorKey = Object.keys(data)[0];
+            const firstErrorValue = firstErrorKey ? data[firstErrorKey] : null;
+
+            if (firstErrorKey && Array.isArray(firstErrorValue)) {
+              const formattedKey = firstErrorKey.replaceAll('_', ' ').toUpperCase();
+              setError(`${formattedKey}: ${firstErrorValue[0]}`);
+            } else if (firstErrorKey && typeof firstErrorValue === 'string') {
+              const formattedKey = firstErrorKey.replaceAll('_', ' ').toUpperCase();
+              setError(`${formattedKey}: ${firstErrorValue}`);
+            } else {
+              setError("Failed to create contact. Please check your details.");
+            }
+          }
+        } else {
+          setError("Network error. Please try again.");
+        }
       })
       .finally(() => {
-        setIsSubmitting(false); // Added safety release for the spinner
+        setIsSubmitting(false);
       });
   };
 
