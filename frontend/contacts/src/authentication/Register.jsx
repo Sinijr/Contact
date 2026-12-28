@@ -2,14 +2,16 @@ import axios from 'axios';
 import './Auth.css';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 export function Register() {
   const [account, setAccount] = useState({
-    'first_name': '',
-    'last_name': '',
-    'email': '',
-    'phone': '',
-    'password': ''
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    password: '',
   });
 
   const [error, setError] = useState(null);
@@ -18,9 +20,9 @@ export function Register() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setAccount(prev => ({
+    setAccount((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -31,8 +33,17 @@ export function Register() {
 
     try {
       const response = await axios.post('/api/auth/register/', account);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      navigate('/contacts');
+      const { user, otp_sent, message } = response.data;
+
+      localStorage.setItem('user', JSON.stringify(user));
+
+      navigate('/verify-email', {
+        replace: true,
+        state: {
+          otpSent: otp_sent,
+          message,
+        },
+      });
     } catch (error) {
       console.error(error);
       if (error.response && error.response.data) {
@@ -44,10 +55,12 @@ export function Register() {
         } else {
           const firstErrorKey = Object.keys(data)[0];
           if (firstErrorKey && Array.isArray(data[firstErrorKey])) {
-            const formattedKey = firstErrorKey.replace('_', ' ').toUpperCase();
+            const formattedKey = firstErrorKey.replaceAll('_', ' ').toUpperCase();
             setError(`${formattedKey}: ${data[firstErrorKey][0]}`);
           } else {
-            setError('Registration failed. Please check your details.');
+            setError(
+              data.detail || data.error || 'Registration failed. Please check your details.'
+            );
           }
         }
       } else {
@@ -108,12 +121,12 @@ export function Register() {
 
           <div className="form-group">
             <label htmlFor="phone">Phone Number</label>
-            <input
-              type="tel"
+            <PhoneInput
               id="phone"
-              name="phone"
+              international
+              defaultCountry="NG"
               value={account.phone}
-              onChange={handleChange}
+              onChange={(value) => setAccount((prev) => ({ ...prev, phone: value || '' }))}
               placeholder="Enter your phone number"
               required
             />

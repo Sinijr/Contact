@@ -1,4 +1,5 @@
 from django.db import models
+from phonenumber_field.modelfields import PhoneNumberField
 from django.conf import settings
 
 
@@ -7,7 +8,7 @@ class Contact(models.Model):
     first_name = models.CharField(max_length=120, blank=False, null=False)
     last_name = models.CharField(max_length=120, blank=True, null=True, default='')
     email = models.EmailField(max_length=150,  blank=True, null=True, default='')
-    phone = models.CharField(max_length=20)
+    phone = PhoneNumberField()
     date_added = models.DateTimeField(auto_now_add=True)
     
     class Meta:

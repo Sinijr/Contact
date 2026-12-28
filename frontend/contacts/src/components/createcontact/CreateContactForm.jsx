@@ -2,6 +2,8 @@ import axios from 'axios';
 import './CreateContactForm.css';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 export function CreateContactForm() {
   const navigate = useNavigate();
@@ -175,15 +177,13 @@ export function CreateContactForm() {
 
           <div className="form-group">
             <label htmlFor="phone">Phone Number</label>
-            <input
-              type="tel"
+            <PhoneInput
               id="phone"
-              name="phone"
-              placeholder="+1 (555) 000-0000"
+              international
+              defaultCountry="NG"
               value={newContact.phone}
-              onChange={handleChange}
-              pattern="[\+0-9\-\(\)\s]+"
-              title="Phone number can only contain digits, spaces, +, -, and ()."
+              onChange={(value) => setNewContact(prev => ({ ...prev, phone: value || '' }))}
+              placeholder="Enter phone number"
               required
             />
           </div>

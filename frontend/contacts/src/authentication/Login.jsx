@@ -30,15 +30,22 @@ export function Login() {
 
         try {
             const response = await axios.post('/api/auth/login/', formData);
-            localStorage.setItem('user', JSON.stringify(response.data.user));
-            if (response.data.session_expires_at) {
+            const { user, session_expires_at } = response.data;
+
+            localStorage.setItem('user', JSON.stringify(user));
+            if (session_expires_at) {
                 localStorage.setItem(
                     'session_expires_at',
-                    String(response.data.session_expires_at)
+                    String(session_expires_at)
                 );
                 window.dispatchEvent(new Event('session-updated'));
             }
-            navigate('/contacts');
+
+            if (user?.is_email_verified === false) {
+                navigate('/verify-email', { replace: true });
+            } else {
+                navigate('/contacts', { replace: true });
+            }
         } catch (error) {
             console.error(error);
             if (error.response && error.response.data) {

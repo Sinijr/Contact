@@ -7,3 +7,4 @@ pandas==3.0.5
 openpyxl==3.1.5
 algoliasearch-django==4.0.0
 email-validator
+django-phonenumber-field[phonenumbers]

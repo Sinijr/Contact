@@ -2,6 +2,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import './EditContactForm.css';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 export function EditContactForm() {
   const { id } = useParams();
@@ -140,12 +142,12 @@ export function EditContactForm() {
 
         <div className="edit-group">
           <label htmlFor="phone">Phone Number</label>
-          <input
-            type="tel"
+          <PhoneInput
             id="phone"
-            name="phone"
+            international
+            defaultCountry="NG"
             value={currentContact.phone || ''}
-            onChange={handleChange}
+            onChange={(value) => setCurrentContact(prev => ({ ...prev, phone: value || '' }))}
             required
           />
         </div>

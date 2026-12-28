@@ -1,8 +1,11 @@
+import logging
 from typing import cast
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password
 from django.utils import timezone
 from rest_framework import generics, permissions, status
+from .permissions import IsEmailVerified
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -10,13 +13,11 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializers import (
-    AccountDetailSerializer,
-    AccountRegistrationSerializer,
-    ChangePasswordSerializer,
-    CustomAuthSerializer,
-)
+from .models import EmailOTP
+from .serializers import (AccountDetailSerializer, AccountRegistrationSerializer, ChangePasswordSerializer, CustomAuthSerializer, VerifyEmailOTPSerializer)
+from .utils import send_email_otp
 
+logger = logging.getLogger(__name__)
 Account = get_user_model()
 
 
@@ -42,7 +43,7 @@ class AccountLoginView(APIView):
         response = Response(
             {
                 "message": "Login successful",
-                "user": {"first_name": user.first_name, "email": user.email},
+                "user": {"first_name": user.first_name, "email": user.email, "is_email_verified": user.is_email_verified},
                 "session_expires_at": int(expires_at.timestamp() * 1000),
             },
             status=status.HTTP_200_OK,
@@ -81,6 +82,13 @@ class AccountRegisterView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
+        otp_sent = True
+        try:
+            send_email_otp(user)
+        except Exception:
+            otp_sent = False
+            logger.exception("Failed to send verification OTP to %s", user.email)
+
         refresh = RefreshToken.for_user(user)
         access_lifetime = api_settings.ACCESS_TOKEN_LIFETIME
         refresh_lifetime = api_settings.REFRESH_TOKEN_LIFETIME
@@ -88,8 +96,13 @@ class AccountRegisterView(generics.CreateAPIView):
 
         response = Response(
             {
-                "message": "Registration successful",
+                "message": (
+                    "Registration successful. Verification code sent."
+                    if otp_sent
+                    else "Registration successful, but we could not send the verification email. Please request a new code."
+                ),
                 "user": AccountRegistrationSerializer(user).data,
+                "otp_sent": otp_sent,
                 "session_expires_at": int(expires_at.timestamp() * 1000),
             },
             status=status.HTTP_201_CREATED,
@@ -119,7 +132,11 @@ class AccountRegisterView(generics.CreateAPIView):
 
 class AccountProfileView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AccountDetailSerializer
-    permission_classes = [permissions.IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), IsEmailVerified()]
 
     def get_object(self):
         return self.request.user
@@ -162,7 +179,7 @@ class AccountLogoutView(APIView):
 
 
 class AccountChangePasswordView(generics.UpdateAPIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsEmailVerified]
 
     def put(self, request, *args, **kwargs):
         serializer = ChangePasswordSerializer(
@@ -181,7 +198,7 @@ class AccountChangePasswordView(generics.UpdateAPIView):
 
 class CookieTokenRefreshView(APIView):
     authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [permissions.AllowAny]
 
     def post(self, request):
         refresh_token = request.COOKIES.get("refresh_token")
@@ -235,3 +252,100 @@ class CookieTokenRefreshView(APIView):
             )
 
         return response
+
+
+class VerifyEmailOTPView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        if user.is_email_verified:
+            return Response(
+                {"message": "Email is already verified."},
+                status=status.HTTP_200_OK,
+            )
+
+        serializer = VerifyEmailOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        code = cast(dict, serializer.validated_data)["code"]
+
+        try:
+            otp = EmailOTP.objects.get(account=user)
+        except EmailOTP.DoesNotExist:
+            return Response(
+                {"error": "No verification code found. Please request a new one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if timezone.now() > otp.expires_at:
+            otp.delete()
+            return Response(
+                {"error": "Verification code has expired. Please request a new one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        max_attempts = getattr(settings, "OTP_MAX_ATTEMPTS", 5)
+        if otp.attempts >= max_attempts:
+            return Response(
+                {"error": "Too many failed attempts. Please request a new code."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        if not check_password(code, otp.code_hash):
+            otp.attempts += 1
+            otp.save(update_fields=["attempts"])
+            remaining = max(0, max_attempts - otp.attempts)
+            return Response(
+                {
+                    "error": f"Invalid verification code. {remaining} attempt(s) remaining."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user.is_email_verified = True
+        user.save(update_fields=["is_email_verified"])
+        otp.delete()
+
+        return Response(
+            {"message": "Email verified successfully.", "is_email_verified": True},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ResendEmailOTPView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        if user.is_email_verified:
+            return Response(
+                {"message": "Email is already verified."},
+                status=status.HTTP_200_OK,
+            )
+
+        cooldown = getattr(settings, "OTP_RESEND_COOLDOWN_SECONDS", 60)
+        existing = EmailOTP.objects.filter(account=user).first()
+        if existing:
+            elapsed = (timezone.now() - existing.last_sent_at).total_seconds()
+            if elapsed < cooldown:
+                wait_seconds = int(cooldown - elapsed)
+                return Response(
+                    {
+                        "error": f"Please wait {wait_seconds} second(s) before requesting a new code."
+                    },
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+
+        try:
+            send_email_otp(user)
+        except Exception:
+            logger.exception("Failed to resend verification OTP to %s", user.email)
+            return Response(
+                {"error": "Failed to send verification email. Please try again."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        return Response(
+            {"message": "A new verification code has been sent."},
+            status=status.HTTP_200_OK,
+        )

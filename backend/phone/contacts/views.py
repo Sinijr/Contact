@@ -6,7 +6,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from authentication.permissions import IsEmailVerified
 from core.mixins import UserOwnedQuerySetMixin
 from .models import Contact
 from .serializers import ContactSerializer
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 class ListCreateContactsView(UserOwnedQuerySetMixin, generics.ListCreateAPIView):
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsEmailVerified]
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -33,7 +33,7 @@ class RetrieveUpdateDeleteContactView(
 ):
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsEmailVerified]
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -43,7 +43,7 @@ class RetrieveUpdateDeleteContactView(
 
 class BulkUploadContactView(APIView):
     parser_classes = [MultiPartParser, FormParser]
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsEmailVerified]
 
     HELP_MESSAGE = (
         "Please fix the highlighted rows and try again. Cross-check that: "
@@ -141,7 +141,7 @@ class BulkUploadContactView(APIView):
 
 
 class SearchContactView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsEmailVerified]
 
     def get(self, request):
         query = request.query_params.get("q", "").strip()
